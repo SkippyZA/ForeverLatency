@@ -1,0 +1,9 @@
+package-as: ForeverLatency
+
+ignore:
+  - .github
+  - .gitignore
+  - Makefile
+  - scripts
+  - tests
+  - dist

@@ -1,2 +1,6 @@
 # Local CurseForge release archives.
 dist/
+.release/
+
+# Optional local BigWigs Packager credentials.
+.env

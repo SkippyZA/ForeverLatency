@@ -57,7 +57,37 @@ Drag the panel with the left mouse button when its position is unlocked.
 | `/foreverlatency` | Open the configuration panel. |
 | `/foreverlatency reset` | Restore the default position. |
 
-## Building a release
+## Publishing a release
+
+GitHub Actions uses [BigWigs Packager](https://github.com/BigWigsMods/packager) to publish stable releases to CurseForge when a new `vMAJOR.MINOR.PATCH` tag is pushed. The workflow checks the TOC version, runs the Lua 5.1 tests, packages the addon and generates a changelog from Git history. Forever compatibility is detected from the TOC interface version.
+
+### One-time setup
+
+In the GitHub repository, open **Settings → Secrets and variables → Actions** and configure the following:
+
+| Type | Name | Value |
+| --- | --- | --- |
+| Repository variable | `CF_PROJECT_ID` | The numeric Project ID from the ForeverLatency CurseForge project page. |
+| Repository secret | `CF_API_TOKEN` | An upload token generated in your [CurseForge account](https://www.curseforge.com/account/api-tokens). |
+
+The CurseForge project must exist before publishing. Keep the token in GitHub's encrypted secret store.
+
+### Releasing a new version
+
+1. Update `## Version:` in `ForeverLatency.toc` to the new version (for example, `1.3.2`).
+2. Commit the release changes and push them to the default branch. Ensure the release workflow is included.
+3. Create and push a new annotated tag matching the TOC version:
+
+   ```sh
+   git tag -a v1.3.2 -m "Release v1.3.2"
+   git push origin v1.3.2
+   ```
+
+4. Monitor the **Publish to CurseForge** workflow in GitHub Actions and confirm the file appears on the CurseForge project. CurseForge may require moderation before the file becomes public.
+
+Use a unique tag for each release. Ordinary branch pushes and changes to existing tags do not publish. If a workflow fails, review the logs and check CurseForge for an existing upload before rerunning it.
+
+## Building a release locally
 
 From the repository root, run:
 
