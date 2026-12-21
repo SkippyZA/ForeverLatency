@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="assets/foreverlatency.png" alt="ForeverLatency icon" width="160">
+</p>
+
 # ForeverLatency
 
-<img src="assets/foreverlatency.png" alt="ForeverLatency icon" width="160">
-
 A lightweight, customisable FPS and latency monitor for **World of Warcraft: Forever**.
+
+[Download on CurseForge](https://www.curseforge.com/wow/addons/foreverlatency)
 
 ## Why I created ForeverLatency
 
