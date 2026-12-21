@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: ForeverLatency
+## Notes: Displays colour-coded Home and World latency and FPS in a movable frame.
+## Version: 1.3.1
+## SavedVariables: ForeverLatencyDB
+
+ForeverLatency.lua
+Options.lua
