@@ -1,5 +1,5 @@
 # Build an archive containing only the addon manifest, its listed runtime files,
-# README and optional assets. Tests, Git metadata and build tooling stay local.
+# README, changelog and optional assets. Tests, Git metadata and build tooling stay local.
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $addon = 'ForeverLatency'
@@ -14,8 +14,10 @@ $version = $Matches[1]
 
 $relativeFiles = [System.Collections.Generic.List[string]]::new()
 $relativeFiles.Add("$addon.toc")
-if (Test-Path -LiteralPath (Join-Path $root "README.md") -PathType Leaf) {
-    $relativeFiles.Add("README.md")
+foreach ($documentation in @('README.md', 'CHANGELOG.md')) {
+    if (Test-Path -LiteralPath (Join-Path $root $documentation) -PathType Leaf) {
+        $relativeFiles.Add($documentation)
+    }
 }
 foreach ($line in $lines) {
     $entry = $line.Trim()

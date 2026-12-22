@@ -4,3 +4,6 @@ dist/
 
 # Optional local BigWigs Packager credentials.
 .env
+
+# Downloaded GitHub App private keys.
+*.pem

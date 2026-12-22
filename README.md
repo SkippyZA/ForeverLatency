@@ -65,33 +65,40 @@ Drag the panel with the left mouse button when its position is unlocked.
 
 ## Publishing a release
 
-GitHub Actions uses [BigWigs Packager](https://github.com/BigWigsMods/packager) to publish stable releases to CurseForge when a new `vMAJOR.MINOR.PATCH` tag is pushed. The workflow checks the TOC version, runs the Lua 5.1 tests, packages the addon and generates a changelog from Git history. Forever compatibility is detected from the TOC interface version.
+GitHub Actions uses [Release Please](https://github.com/googleapis/release-please) to prepare releases from Conventional Commits merged into `master`. Release Please updates `ForeverLatency.toc`, `.release-please-manifest.json` and `CHANGELOG.md` in a release pull request. Merging that pull request creates the version tag and GitHub release.
+
+[BigWigs Packager](https://github.com/BigWigsMods/packager) then publishes the tagged addon to CurseForge. The publishing workflow validates the tag against the TOC, runs the Lua 5.1 tests, packages the addon and uses the Release Please changelog. Forever compatibility is detected from the TOC interface version.
 
 ### One-time setup
 
-In the GitHub repository, open **Settings → Secrets and variables → Actions** and configure the following:
+Register a private [GitHub App](https://github.com/settings/apps/new) for Release Please:
+
+1. Choose a unique name, such as `ForeverLatency Release Please`, and use the repository URL as its homepage.
+2. Leave the callback and setup URLs empty, disable the active webhook and leave user authorisation requests disabled.
+3. Under **Repository permissions**, grant **Contents**, **Issues** and **Pull requests** read and write access. GitHub grants **Metadata** read access automatically. Leave other permissions at their defaults.
+4. Choose **Only on this account** and create the app.
+5. On the app's settings page, copy its **Client ID** and generate a private key. Download the PEM file.
+6. Under **Install App**, install it for your account and select only the ForeverLatency repository.
+
+In [the repository's Actions settings](https://github.com/SkippyZA/ForeverLatency/settings/secrets/actions), configure these repository variables and secrets:
 
 | Type | Name | Value |
 | --- | --- | --- |
+| Repository variable | `RELEASE_PLEASE_CLIENT_ID` | GitHub App Client ID. |
+| Repository secret | `RELEASE_PLEASE_PRIVATE_KEY` | Complete contents of the downloaded GitHub App PEM private key. |
 | Repository variable | `CF_PROJECT_ID` | The numeric Project ID from the ForeverLatency CurseForge project page. |
 | Repository secret | `CF_API_TOKEN` | An upload token generated in your [CurseForge account](https://www.curseforge.com/account/api-tokens). |
 
-The CurseForge project must exist before publishing. Keep the token in GitHub's encrypted secret store.
+The app installation token is generated for the current repository on every run. Tags it creates can trigger the separate CurseForge publishing workflow. Keep the private key and CurseForge token in GitHub's encrypted secret store. The CurseForge project must exist before publishing.
 
 ### Releasing a new version
 
-1. Update `## Version:` in `ForeverLatency.toc` to the new version (for example, `1.3.2`).
-2. Commit the release changes and push them to the default branch. Ensure the release workflow is included.
-3. Create and push a new annotated tag matching the TOC version:
+1. Merge changes into `master` using Conventional Commit messages. A `fix:` produces a patch release, a `feat:` produces a minor release, and a breaking change produces a major release.
+2. Review the release pull request opened by **Release Please**. It accumulates releasable changes and proposes the next version and changelog. The workflow can also be run manually from GitHub Actions on `master` after the app is configured.
+3. When ready to release, squash-merge the generated release pull request. Release Please creates the matching `vMAJOR.MINOR.PATCH` tag and GitHub release.
+4. Monitor **Publish to CurseForge** in GitHub Actions and confirm the file appears on the project. CurseForge may require moderation before the file becomes public.
 
-   ```sh
-   git tag -a v1.3.2 -m "Release v1.3.2"
-   git push origin v1.3.2
-   ```
-
-4. Monitor the **Publish to CurseForge** workflow in GitHub Actions and confirm the file appears on the CurseForge project. CurseForge may require moderation before the file becomes public.
-
-Use a unique tag for each release. Ordinary branch pushes and changes to existing tags do not publish. If a workflow fails, review the logs and check CurseForge for an existing upload before rerunning it.
+Release Please is initialised from the existing `v1.3.2` release. The TOC and version manifest are updated automatically in future release pull requests. Ordinary branch pushes and changes to existing tags do not publish to CurseForge. If a publishing workflow fails, review its logs and check CurseForge for an existing upload before rerunning it.
 
 ## Building a release locally
 
